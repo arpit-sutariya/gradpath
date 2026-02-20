@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GradPath — US Masters Finder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<header class="hero">
+  <div class="hero-bg">
+    <div class="grid-overlay"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+  <nav class="nav">
+    <span class="logo">GRAD<span class="accent">PATH</span></span>
+    <span class="nav-tag">US Masters Finder</span>
+  </nav>
+  <div class="hero-content">
+    <div class="hero-label">Find Your University</div>
+    <h1 class="hero-title">Your Scores.<br/>Your Future.<br/><em>Your Match.</em></h1>
+    <p class="hero-sub">Enter your GRE, TOEFL or IELTS scores and instantly discover which US universities are your reach, match, and safe schools — across 30 top programs.</p>
+    <a href="#finder" class="cta-btn">Start Finding <span>→</span></a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">30</span><span class="stat-label">Universities</span></div>
+    <div class="stat"><span class="stat-num">15+</span><span class="stat-label">Fields</span></div>
+    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Match Tiers</span></div>
+  </div>
+</header>
+
+<!-- ══ FINDER FORM ══ -->
+<section id="finder" class="finder-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Your Profile</h2>
+      <p>Fill in your scores — leave a field blank if you haven't taken that exam</p>
+    </div>
+
+    <form id="profileForm" class="profile-form">
+      <!-- GRE -->
+      <div class="form-block">
+        <div class="form-block-label">GRE Score</div>
+        <div class="form-row">
+          <div class="input-group">
+            <label>Verbal (130–170)</label>
+            <input type="number" id="greVerbal" min="130" max="170" placeholder="e.g. 155"/>
+          </div>
+          <div class="input-group">
+            <label>Quant (130–170)</label>
+            <input type="number" id="greQuant" min="130" max="170" placeholder="e.g. 163"/>
+          </div>
+          <div class="input-group computed">
+            <label>Combined</label>
+            <div class="computed-val" id="greCombined">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="form-block">
+        <div class="form-block-label">English Proficiency</div>
+        <div class="exam-toggle">
+          <button type="button" class="toggle-btn active" data-exam="toefl">TOEFL</button>
+          <button type="button" class="toggle-btn" data-exam="ielts">IELTS</button>
+        </div>
+        <div id="toeflBlock" class="form-row">
+          <div class="input-group">
+            <label>TOEFL Score (0–120)</label>
+            <input type="number" id="toeflScore" min="0" max="120" placeholder="e.g. 105"/>
+          </div>
+        </div>
+        <div id="ieltsBlock" class="form-row hidden">
+          <div class="input-group">
+            <label>IELTS Band (0–9)</label>
+            <input type="number" id="ieltsScore" min="0" max="9" step="0.5" placeholder="e.g. 7.5"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="form-block">
+        <div class="form-block-label">Preferences</div>
+        <div class="form-row three-col">
+          <div class="input-group">
+            <label>Field of Study</label>
+            <select id="fieldSelect">
+              <option value="Any">Any Field</option>
+              {% for field in fields %}
+              <option value="{{ field }}">{{ field }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="input-group">
+            <label>State</label>
+            <select id="stateSelect">
+              <option value="Any">Any State</option>
+              {% for state in states %}
+              <option value="{{ state }}">{{ state }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Max Annual Tuition ($)</label>
+            <input type="number" id="tuitionInput" min="0" step="5000" placeholder="e.g. 30000"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="input-group">
+            <label>Sort Results By</label>
+            <div class="sort-options">
+              <button type="button" class="sort-btn active" data-sort="score">Best Match</button>
+              <button type="button" class="sort-btn" data-sort="ranking">Ranking</button>
+              <button type="button" class="sort-btn" data-sort="tuition">Tuition ↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <span class="btn-text">Find My Universities</span>
+        <span class="btn-icon">⟶</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ══ RESULTS ══ -->
+<section id="resultsSection" class="results-section hidden">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Your Matches</h2>
+      <p id="resultsSummary"></p>
+    </div>
+
+    <div class="tier-tabs">
+      <button class="tier-tab active" data-tier="all">All</button>
+      <button class="tier-tab reach-tab" data-tier="reach">Reach <span id="reachCount">0</span></button>
+      <button class="tier-tab match-tab" data-tier="match">Match <span id="matchCount">0</span></button>
+      <button class="tier-tab safe-tab" data-tier="safe">Safe <span id="safeCount">0</span></button>
+    </div>
+
+    <div id="resultsGrid" class="results-grid"></div>
+
+    <div id="noResults" class="no-results hidden">
+      <div class="no-results-icon">◎</div>
+      <h3>No universities found</h3>
+      <p>Try relaxing your filters or adjusting your score inputs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section class="how-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>How Matching Works</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">◑</div>
+        <h3>Reach</h3>
+        <p>Your GRE is 3+ points below the university average. Strong application materials can still get you in.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">◕</div>
+        <h3>Match</h3>
+        <p>Your scores are within 3 points of the university average — you have a solid chance of admission.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">●</div>
+        <h3>Safe</h3>
+        <p>Your GRE is 3+ points above the average. You're a competitive applicant at this institution.</p>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <strong>Note:</strong> GradPath provides guidance based on publicly available score data. Actual admissions decisions depend on many factors including SOP, recommendations, research experience, and more. Always check official university websites for the latest requirements.
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>GradPath &mdash; Built for aspiring Masters students worldwide</span>
+  <span>Data sourced from public university records · 2024</span>
+</footer>
+
+<!-- ══ CARD TEMPLATE ══ -->
+<template id="uniCardTemplate">
+  <div class="uni-card">
+    <div class="card-tier-badge"></div>
+    <div class="card-header">
+      <div class="card-rank">#<span class="rank-num"></span></div>
+      <div class="card-name-block">
+        <h3 class="card-name"></h3>
+        <span class="card-location"></span>
+      </div>
+      <div class="card-type-badge"></div>
+    </div>
+    <div class="card-fields"></div>
+    <div class="card-stats">
+      <div class="card-stat">
+        <span class="cs-label">GRE Avg</span>
+        <span class="cs-val gre-val"></span>
+      </div>
+      <div class="card-stat">
+        <span class="cs-label">TOEFL Min</span>
+        <span class="cs-val toefl-val"></span>
+      </div>
+      <div class="card-stat">
+        <span class="cs-label">IELTS Min</span>
+        <span class="cs-val ielts-val"></span>
+      </div>
+      <div class="card-stat">
+        <span class="cs-label">Acceptance</span>
+        <span class="cs-val accept-val"></span>
+      </div>
+      <div class="card-stat wide">
+        <span class="cs-label">Annual Tuition</span>
+        <span class="cs-val tuition-val"></span>
+      </div>
+      <div class="card-stat wide">
+        <span class="cs-label">App Deadline</span>
+        <span class="cs-val deadline-val"></span>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="scholarship-tag hidden">🎓 Scholarships Available</span>
+      <a class="card-link" href="#" target="_blank" rel="noopener">Visit Website →</a>
+    </div>
+  </div>
+</template>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
